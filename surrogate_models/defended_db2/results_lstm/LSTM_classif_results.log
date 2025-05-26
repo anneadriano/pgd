@@ -1,0 +1,49 @@
+GPU is available
+Train Data Shape: torch.Size([12170, 1200, 1])
+Val Data Shape: torch.Size([1353, 1200, 1])
+Test Data Shape: torch.Size([3381, 1200, 1])
+Unique values: tensor([0, 1])
+Counts: tensor([ 6572, 10332])
+*******************************
+Batch Size: 256
+Input Dim: 1
+Hidden Dim: 64
+LSTM Layers: 4
+Output Dim: 2
+Num Epochs: 1000
+Learning Rate: 0.01
+Dropout Prob: 0.0
+*******************************
+*****
+TRAINING
+*****
+Epoch:   1. Train Loss: 3.3546. Train Acc: 63.66%. Val Loss: 2.3010. Val Acc: 63.78%
+Epoch 1 best model saved with accuracy: 63.78%
+Epoch:   2. Train Loss: 2.4049. Train Acc: 66.58%. Val Loss: 2.0788. Val Acc: 64.23%
+Epoch 2 best model saved with accuracy: 64.23%
+Epoch:   5. Train Loss: 1.3879. Train Acc: 63.88%. Val Loss: 1.2273. Val Acc: 63.64%
+Epoch:  10. Train Loss: 0.7421. Train Acc: 65.64%. Val Loss: 0.7384. Val Acc: 63.56%
+Epoch:  15. Train Loss: 0.6729. Train Acc: 65.26%. Val Loss: 0.6827. Val Acc: 63.56%
+Epoch:  20. Train Loss: 0.6450. Train Acc: 65.70%. Val Loss: 0.6801. Val Acc: 63.64%
+Epoch:  25. Train Loss: 0.6378. Train Acc: 65.53%. Val Loss: 0.6639. Val Acc: 63.64%
+Epoch:  30. Train Loss: 0.6322. Train Acc: 65.53%. Val Loss: 0.6453. Val Acc: 63.64%
+Epoch:  35. Train Loss: 0.6285. Train Acc: 65.53%. Val Loss: 0.6423. Val Acc: 63.64%
+Epoch:  40. Train Loss: 0.6263. Train Acc: 65.53%. Val Loss: 0.6410. Val Acc: 63.64%
+Epoch:  45. Train Loss: 0.5892. Train Acc: 65.80%. Val Loss: 7.0623. Val Acc: 38.95%
+Epoch:  50. Train Loss: 0.5163. Train Acc: 69.91%. Val Loss: 12.8466. Val Acc: 38.95%
+Early stopping on epoch 52
+Test Accuracy: 65.42%
+F1 Score: 0.65
+Confusion Matrix:
+[[ 701  604]
+ [ 565 1511]]
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.55      0.54      0.55      1305
+           1       0.71      0.73      0.72      2076
+
+    accuracy                           0.65      3381
+   macro avg       0.63      0.63      0.63      3381
+weighted avg       0.65      0.65      0.65      3381
+

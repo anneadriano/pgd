@@ -150,28 +150,28 @@ np.random.seed(42)
 device = set_device()
 
 model_type = 'defended' # undefended, defended
-window_size = 'haar'  # 30, 60, db2, haar
+window_size = 60  # 30, 60, db2, haar
 
-X_path = '/home/anne/scripts/pgd/data/X_test.pt'
+X_path = '/home/anne/scripts/fgsm/data/X_test.pt'
 
 if model_type == 'undefended':
-    y_path = '/home/anne/scripts/pgd/target_model/results/y_test_pred.pt'
-    save_Xtest_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_lstm/X_test_lstm.pt'
-    save_ytest_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_lstm/y_test_lstm.pt'
+    y_path = '/home/anne/scripts/fgsm/target_model/results/y_test_pred.pt'
+    save_Xtest_path = f'/home/anne/scripts/fgsm/surrogate_models/{model_type}/results_lstm/X_test_lstm.pt'
+    save_ytest_path = f'/home/anne/scripts/fgsm/surrogate_models/{model_type}/results_lstm/y_test_lstm.pt'
 
-    results_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_lstm/'
-    best_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_lstm/lstm.pth'
-    plot_location= f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_lstm/'
-    new_labels_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_lstm/lstm_predictions.pt'
+    results_path = f'/home/anne/scripts/fgsm/surrogate_models/{model_type}/results_lstm/'
+    best_path = f'/home/anne/scripts/fgsm/surrogate_models/{model_type}/results_lstm/lstm.pth'
+    plot_location= f'/home/anne/scripts/fgsm/surrogate_models/{model_type}/results_lstm/'
+    new_labels_path = f'/home/anne/scripts/fgsm/surrogate_models/{model_type}/results_lstm/lstm_predictions.pt'
 else:
-    y_path = f'/home/anne/scripts/pgd/defense_methods/results_{window_size}/y_test_pred.pt'
-    save_Xtest_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_lstm/X_test_lstm.pt'
-    save_ytest_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_lstm/y_test_lstm.pt'
+    y_path = f'/home/anne/scripts/fgsm/defense_methods/results_{window_size}/y_test_pred.pt'
+    save_Xtest_path = f'/home/anne/scripts/fgsm/surrogate_models/{model_type}_{window_size}/results_lstm/X_test_lstm.pt'
+    save_ytest_path = f'/home/anne/scripts/fgsm/surrogate_models/{model_type}_{window_size}/results_lstm/y_test_lstm.pt'
 
-    results_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_lstm/'
-    best_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_lstm/lstm.pth'
-    plot_location= f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_lstm/'
-    new_labels_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_lstm/lstm_predictions.pt'
+    results_path = f'/home/anne/scripts/fgsm/surrogate_models/{model_type}_{window_size}/results_lstm/'
+    best_path = f'/home/anne/scripts/fgsm/surrogate_models/{model_type}_{window_size}/results_lstm/lstm.pth'
+    plot_location= f'/home/anne/scripts/fgsm/surrogate_models/{model_type}_{window_size}/results_lstm/'
+    new_labels_path = f'/home/anne/scripts/fgsm/surrogate_models/{model_type}_{window_size}/results_lstm/lstm_predictions.pt'
         
 
 
@@ -210,14 +210,14 @@ test_set = CustomDataset(X_test, y_test)
 
 
 # --------------------------------------------
-batch_size = 256 #was 128
-input_dim = 1  #Number of input features
-hidden_dim = 64   #Number of hidden units (ie. 50,100, 128,256, etc) was 50
-lstm_layers = 4   #Number of  LSTM layers was 4
-output_dim = 2   #Number of classes
+batch_size = 64
+input_dim = 1  
+hidden_dim = 64   
+lstm_layers = 2  
+output_dim = 2   
 num_epochs =  1000
-learning_rate = 0.01 
-dropout_prob = 0.0
+learning_rate = 0.00189 
+dropout_prob = 0.152
 # --------------------------------------------
 
 # PRINT

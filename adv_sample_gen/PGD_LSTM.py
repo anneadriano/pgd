@@ -16,6 +16,8 @@ import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 import sys
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning)
 
 np.random.seed(42)
 torch.manual_seed(42)
@@ -43,35 +45,54 @@ class LSTMClassifier(nn.Module):
     return [t.cuda() for t in (h0, c0)]
 
 
-def pgd_attack_lstm(surrogate_model, x_batch, y_batch, epsilon, alpha, num_iter, clamp_min=None, clamp_max=None):
-    x_orig = x_batch.clone().detach()
+def pgd_attack_lstm(surrogate_model, x_batch, y_batch, epsilon_pct, num_iter):
+    x_orig = x_batch.clone().detach()  # [B, T, 1] or [B, T]
     x_adv = x_orig.clone().detach().requires_grad_(True)
 
+    # Compute per-sample min, max, range, epsilon, and alpha
+    min_vals = x_orig.amin(dim=1, keepdim=True)  # [B, 1, 1]
+    max_vals = x_orig.amax(dim=1, keepdim=True)  # [B, 1, 1]
+    ranges = max_vals - min_vals                 # [B, 1, 1]
+
+    epsilon = epsilon_pct * ranges               # [B, 1, 1]
+    alpha = epsilon / num_iter                   # [B, 1, 1]
+
+    grad_signs = []
+
     for _ in range(num_iter):
+        # Forward pass
         outputs = surrogate_model(x_adv)
         loss = criterion(outputs, y_batch)
 
+        # Backward pass
         surrogate_model.zero_grad()
         loss.backward()
 
-        if x_adv.grad is None:
-            raise RuntimeError("Gradients were not computed. Make sure x_adv requires grad and model is in train mode.")
+        grad_sign = x_adv.grad.sign().detach().clone()
+        grad_signs.append(grad_sign)
 
-        # Take a small step in the direction of the gradient
+        if x_adv.grad is None:
+            raise RuntimeError("Gradients were not computed. Ensure x_adv requires grad and model is in eval mode.")
+
         with torch.no_grad():
-            perturbation = alpha * x_adv.grad.sign()
+            # PGD update with per-sample step size
+            grad_sign = x_adv.grad.sign()
+            perturbation = alpha * grad_sign
             x_adv = x_adv + perturbation
 
-            # Project perturbation back to the epsilon ball
-            total_perturbation = torch.clamp(x_adv - x_orig, min=-epsilon, max=epsilon)
+            # Project back to per-sample epsilon ball
+            total_perturbation = x_adv - x_orig
+            total_perturbation = torch.max(torch.min(total_perturbation, epsilon), -epsilon)
             x_adv = x_orig + total_perturbation
 
-            # Clamp to valid input range (if given)
-            if clamp_min is not None and clamp_max is not None:
-                x_adv = torch.clamp(x_adv, clamp_min, clamp_max)
+            # Clamp to original min-max range of each sample
+            x_adv = torch.max(torch.min(x_adv, max_vals), min_vals)
 
-        # Re-enable gradient computation for next step
         x_adv.requires_grad_()
+    
+    # for i in range(1, len(grad_signs)):
+    #     diff = (grad_signs[i] != grad_signs[i-1]).sum().item()
+    #     print(f"Step {i}: {diff} sign changes")
 
     return x_adv.detach()
     
@@ -155,7 +176,7 @@ lstm_layers = 4   #Number of  LSTM layers was 4
 output_dim = 2   #Number of classes
 num_epochs =  1000
 learning_rate = 0.01 
-dropout_prob = 0.0
+dropout_prob = 0.01
 # --------------------------------------------
 
 lstm_model = LSTMClassifier(input_dim, 
@@ -199,37 +220,31 @@ misclass_to_correct = []
 same = []
 adv_accuracies = []
 
-# epsilons = [0.0, 0.001, 0.01, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9]
-epsilons = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.5, 1.3, 1.4, 1.5]
+epsilons = [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
 
-
+# epsilons = [0.0, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.1] # for testing
 
 # Generate adversarial samples
 for i, epsilon in enumerate(epsilons):
 
     print('\n-----------------------------------------------------------------------\n')
-    print(f'Epsilon: {epsilon}')
+    print(f'Epsilon Percentage: {epsilon}')
     adversarial_samples = []
 
     if i != 0:
         y_test = torch.from_numpy(y_test)
 
-    # with torch.no_grad():
     for x_batch, y_batch in test_loader:
         x_batch, y_batch = x_batch.to(device), y_batch.to(device)
 
-        # Generate PGD-optimized adversarial examples
-        x_adv = pgd_attack_lstm(lstm_model,
-                        x_batch,
-                        y_batch,
-                        epsilon=epsilon,       # max perturbation
-                        num_iter=10,     # number of PGD steps
-                        alpha=epsilon/num_iter,           # step size per iteration
-                        clamp_min = -8.016317,
-                        clamp_max = 3.0004325
-                        )
+        x_adv = pgd_attack_lstm(
+            surrogate_model=lstm_model,
+            x_batch = x_batch,
+            y_batch = y_batch,
+            epsilon_pct = epsilon,
+            num_iter = num_iter
+            )
 
-        # Store adversarial samples
         adversarial_samples.append(x_adv.cpu())
 
     # Save adversarial samples for evaluation on LSTM-FCN
@@ -255,8 +270,6 @@ for i, epsilon in enumerate(epsilons):
     
     # print("Classes in y_test:", np.unique(y_test))
     # print("Classes in adv_predictions:", np.unique(adv_predictions))
-
-    # sys.exit()
 
     # Save LSTM predictions on adversarial samples
     adv_predictions_tensor = torch.tensor(adv_predictions, dtype=torch.int64) 
@@ -343,12 +356,13 @@ for i, epsilon in enumerate(epsilons):
     torch.save(idx_same, results_location + f'idx_same{i}.pt')
 
 
+
 # print('Right to wrong: ', [round(i/total_samples,2) for i in correct_to_misclass])
 # print('Wrong to right: ', [round(i/total_samples,2) for i in misclass_to_correct])
 # print('Same: ', [round(i/total_samples,2) for i in same])
 
 print(f"\nTotal samples: {total_samples}")
-print('Epsilons: ', epsilons)
+print('Epsilon Percentages: ', epsilons)
 print('Adversarial Accuracies: ', adv_accuracies)
 print('Right to wrong: ', correct_to_misclass)
 print('Wrong to right: ', misclass_to_correct)

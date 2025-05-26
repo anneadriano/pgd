@@ -156,27 +156,27 @@ device = set_device()
 model_type = 'defended' # undefended, defended
 window_size = 60 # 30, 60, db2, haar
 
-X_path = '/home/anne/scripts/pgd/data/X_test.pt'
+X_path = '/home/anne/scripts/depAI_proj/data/X_test.pt'
 
 if model_type == 'undefended':
-    y_path = '/home/anne/scripts/pgd/target_model/results/y_test_pred.pt'
-    save_Xtest_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_fcn/X_test_fcn.pt'
-    save_ytest_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_fcn/y_test_fcn.pt'
+    y_path = '/home/anne/scripts/depAI_proj/target_model/results/y_test_pred.pt'
+    save_Xtest_path = f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}/results_fcn/X_test_fcn.pt'
+    save_ytest_path = f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}/results_fcn/y_test_fcn.pt'
 
-    results_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_fcn/'
-    best_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_fcn/fcn.pth'
-    plot_location= f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_fcn/'
-    new_labels_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_fcn/fcn_predictions.pt'
+    results_path = f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}/results_fcn/'
+    best_path = f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}/results_fcn/fcn.pth'
+    plot_location= f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}/results_fcn/'
+    new_labels_path = f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}/results_fcn/fcn_predictions.pt'
 
 else:
-    y_path = f'/home/anne/scripts/pgd/defense_methods/results_{window_size}/y_test_pred.pt'
-    save_Xtest_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_fcn/X_test_fcn.pt'
-    save_ytest_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_fcn/y_test_fcn.pt'
+    y_path = f'/home/anne/scripts/depAI_proj/defense_methods/results_{window_size}/y_test_pred.pt'
+    save_Xtest_path = f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}_{window_size}/results_fcn/X_test_fcn.pt'
+    save_ytest_path = f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}_{window_size}/results_fcn/y_test_fcn.pt'
 
-    results_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_fcn/'
-    best_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_fcn/fcn.pth'
-    plot_location= f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_fcn/'
-    new_labels_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_fcn/fcn_predictions.pt'
+    results_path = f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}_{window_size}/results_fcn/'
+    best_path = f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}_{window_size}/results_fcn/fcn.pth'
+    plot_location= f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}_{window_size}/results_fcn/'
+    new_labels_path = f'/home/anne/scripts/depAI_proj/surrogate_models/{model_type}_{window_size}/results_fcn/fcn_predictions.pt'
 
 
 
@@ -226,7 +226,7 @@ num_epochs =  1000
 
 # --------------------------------------------
 batch_size = 256
-learning_rate = 0.01
+learning_rate = 0.008
 input_dim = 1
 bn_momentum = 0.625
 num_epochs =  1000
