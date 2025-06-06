@@ -151,7 +151,7 @@ device = set_device()
 #PGD parameters
 num_iter = 25
 
-model_type = 'defended'
+model_type = 'undefended'
 window_size = 'haar'
 
 if model_type == 'undefended':
@@ -199,12 +199,12 @@ test_set = CustomDataset(X_test, y_test)
 test_loader = DataLoader(test_set, batch_size=batch_size, shuffle=False)
 
 # Get og predictions
-predictions = []
-with torch.no_grad():
-    for x, _ in test_loader:
-        out = fcn_model(x.to(device))
-        y_hat = torch.argmax(out, dim=1)
-        predictions += y_hat.tolist()
+# predictions = []
+# with torch.no_grad():
+#     for x, _ in test_loader:
+#         out = fcn_model(x.to(device))
+#         y_hat = torch.argmax(out, dim=1)
+#         predictions += y_hat.tolist()
 
 correct_to_misclass = []
 misclass_to_correct = []
@@ -219,44 +219,58 @@ for i, epsilon in enumerate(epsilons):
 
     print('\n-----------------------------------------------------------------------\n')
     print(f'Epsilon Percentage: {epsilon}')
-    adversarial_samples = []
+    
+    if epsilon == 0.0:
+        adversarial_samples = X_test.clone()
+        
+        predictions = []
+        with torch.no_grad():
+            for x, _ in test_loader:
+                out = fcn_model(x.to(device))
+                y_hat = torch.argmax(out, dim=1)
+                predictions += y_hat.tolist()
+        
+        adv_predictions = predictions
 
-    if i != 0:
+        torch.save(adversarial_samples, results_location + f'adv_samples{i}_lstm.pt')
+
+    else:
         y_test = torch.from_numpy(y_test)
+        adversarial_samples = []
 
-    for x_batch, y_batch in test_loader:
-        x_batch, y_batch = x_batch.to(device), y_batch.to(device)
+        for x_batch, y_batch in test_loader:
+            x_batch, y_batch = x_batch.to(device), y_batch.to(device)
 
-        x_adv = pgd_attack_fcn(
-            surrogate_model=fcn_model,
-            x_batch = x_batch,
-            y_batch = y_batch,
-            epsilon_pct = epsilon,
-            num_iter = num_iter
-            )
+            x_adv = pgd_attack_fcn(
+                surrogate_model=fcn_model,
+                x_batch = x_batch,
+                y_batch = y_batch,
+                epsilon_pct = epsilon,
+                num_iter = num_iter
+                )
 
-        adversarial_samples.append(x_adv.cpu())
+            adversarial_samples.append(x_adv.cpu())
 
-    # Save adversarial samples for evaluation on LSTM-FCN
-    adversarial_samples = torch.cat(adversarial_samples, dim=0)
-    torch.save(adversarial_samples, results_location + f'adv_samples{i}_fcn.pt')
+        # Save adversarial samples for evaluation on LSTM-FCN
+        adversarial_samples = torch.cat(adversarial_samples, dim=0)
+        torch.save(adversarial_samples, results_location + f'adv_samples{i}_fcn.pt')
 
-    print(f"Saved adversarial samples for epsilon = {epsilon}.")
+        print(f"Saved adversarial samples for epsilon = {epsilon}.")
 
-    """
-    Running model on adversarial samples
-    """
+        """
+        Running model on adversarial samples
+        """
 
-    adv_set = CustomDataset(adversarial_samples, y_test)
-    adv_loader = DataLoader(adv_set, batch_size=batch_size, shuffle=False)
+        adv_set = CustomDataset(adversarial_samples, y_test)
+        adv_loader = DataLoader(adv_set, batch_size=batch_size, shuffle=False)
 
-    adv_predictions = []
-    with torch.no_grad():
-        for x_adv, _ in adv_loader:
-            # batch = batch.permute(0, 2, 1)
-            out = fcn_model(x_adv.to(device))
-            y_hat = torch.argmax(out, dim=1)
-            adv_predictions += y_hat.tolist()
+        adv_predictions = []
+        with torch.no_grad():
+            for x_adv, _ in adv_loader:
+                # batch = batch.permute(0, 2, 1)
+                out = fcn_model(x_adv.to(device))
+                y_hat = torch.argmax(out, dim=1)
+                adv_predictions += y_hat.tolist()
 
     # Save FCN predictions on adversarial samples
     adv_predictions_tensor = torch.tensor(adv_predictions, dtype=torch.int64) 

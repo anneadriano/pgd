@@ -205,7 +205,7 @@ def apply_wavelet_filtering(tensor, wavelet):
     return filtered_tensor
 
 # --------------------------------------------
-batch_size = 64 #was 128
+batch_size = 256 #was 128
 input_dim = 1  #Number of input features
 hidden_dim = 64   #Number of hidden units (ie. 50,100, 128,256, etc) was 50
 lstm_layers = 4   #Number of  LSTM layers was 4
@@ -218,34 +218,32 @@ lstm_dropout = 0.8 #was 0.8
 epsilons = [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
 
 device = set_device()
-surrogate = 'fcn'
-model = 'FCN'
-model_type = 'undefended'
-window_size = 'db2'
+surrogate = 'lstm'
+model = 'LSTM'
+model_type = 'defended'
+window_size = 'haar'
 
 ground_truth_labels = '/home/anne/scripts/pgd/surrogate_models/y_test_true.pt'
 
 if model_type == 'undefended':
     lstmfcn_model_path = f'/home/anne/scripts/pgd/target_model/results/lstmfcn.pth' 
     Xtest_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_{surrogate}/X_test_{surrogate}.pt'
-    confMatrix_location= f'/home/anne/scripts/pgd/adv_testing/{model}/undefended/'
+    confMatrix_location= f'/home/anne/scripts/pgd/adv_testing/{model}/{model_type}/'
     X_test = torch.load(Xtest_path).float()
 
 else:
-    lstmfcn_model_path = f'/home/anne/scripts/pgd/defense_methods/results_{window_size}/lstmfcn_maf.pth' 
     Xtest_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}_{window_size}/results_{surrogate}/X_test_{surrogate}.pt'
     confMatrix_location= f'/home/anne/scripts/pgd/adv_testing/{model}/defended_{window_size}/'
-    
     X_test = torch.load(Xtest_path).float()
+
 
     if window_size != 'db2' and window_size != 'haar':
         X_test = moving_average_filter(X_test, window_size) # Apply moving average filtering to the test data
+        lstmfcn_model_path = f'/home/anne/scripts/pgd/defense_methods/results_{window_size}/lstmfcn_maf.pth'
     else:
         X_test = apply_wavelet_filtering(X_test, wavelet=window_size) # Apply wavelet filtering to the test data
+        lstmfcn_model_path = f'/home/anne/scripts/pgd/defense_methods/results_{window_size}/lstmfcn_wf.pth'
 
-lstmfcn_model_path = '/home/anne/scripts/pgd/target_model/results/lstmfcn.pth' 
-Xtest_path = f'/home/anne/scripts/pgd/surrogate_models/undefended/results_{surrogate}/X_test_{surrogate}.pt'
-ground_truth_labels = '/home/anne/scripts/pgd/surrogate_models/y_test_true.pt'
 
 y_test = torch.load(ground_truth_labels).long()
 
@@ -325,7 +323,7 @@ for eps_index, eps in enumerate(epsilons):
             predictions_adv += y_hat.tolist()
 
     # Calculate accuracy
-    print(f'\nRESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_percent={eps})')
+    print(f'\nRESULTS ON PERTURBED DATA AND GROUND TRUTH LABELS (eps_pct={eps})')
     adv_test_acc = accuracy_score(y_test, predictions_adv)
     print(f"Test Accuracy: {adv_test_acc * 100:.2f}%")
 
@@ -349,13 +347,13 @@ for eps_index, eps in enumerate(epsilons):
     if adv_test_acc < lowest_acc:
         lowest_acc = adv_test_acc
         best_eps = eps
-        title = f'LSTM-FCN Confusion Matrix on Perturbed data (eps_percent={eps})'
+        title = f'LSTM-FCN Confusion Matrix on Perturbed data (eps_pct={eps})'
         save_confMatrix(conf_matrix, confMatrix_location + 'LSTMFCN_confMatrix_advData.png', title) #saves confusion matrix
 
 
 accs = [round(acc * 100,2) for acc in accs]
 
 print(f'LSTM-FCN {model_type} accuracy: {test_acc * 100:.2f}%')
-print(f'Best epsilon rage percentage: {best_eps} with {model_type} LSTM-FCN accuracy: {lowest_acc * 100:.2f}%')
+print(f'Best epsilon range percentage: {best_eps} with {model_type} LSTM-FCN accuracy: {lowest_acc * 100:.2f}%')
 print(f'Accuracies for all epsilons: {accs}')
 

@@ -2,10 +2,9 @@
 Loads the best LSTM surrogate model and the test set used in model distillation
 test set uses the same data as the one used in the surrogate model training (y_test are labels predicted by the target model)
 Labels of test set are the predictions from the target model assumed to be 'ground truth' for the surrogate model
-Generates adversarial samples using PGD attack
+Generates adversarial samples using pgd attack
 Saves adversarial samples for evaluation on the LSTM-FCN model
 Runs the LSTM surrogate model on the adversarial samples
-epsilons tested: [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]
 python adv_sample_gen/PGD_LSTM.py 2>&1 | tee adv_sample_gen/defended_30/PGD_LSTM.log
 '''
 from torch.utils.data import DataLoader, Dataset
@@ -16,8 +15,6 @@ import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 import sys
-import warnings
-warnings.filterwarnings("ignore", category=UserWarning)
 
 np.random.seed(42)
 torch.manual_seed(42)
@@ -57,8 +54,6 @@ def pgd_attack_lstm(surrogate_model, x_batch, y_batch, epsilon_pct, num_iter):
     epsilon = epsilon_pct * ranges               # [B, 1, 1]
     alpha = epsilon / num_iter                   # [B, 1, 1]
 
-    grad_signs = []
-
     for _ in range(num_iter):
         # Forward pass
         outputs = surrogate_model(x_adv)
@@ -67,9 +62,6 @@ def pgd_attack_lstm(surrogate_model, x_batch, y_batch, epsilon_pct, num_iter):
         # Backward pass
         surrogate_model.zero_grad()
         loss.backward()
-
-        grad_sign = x_adv.grad.sign().detach().clone()
-        grad_signs.append(grad_sign)
 
         if x_adv.grad is None:
             raise RuntimeError("Gradients were not computed. Ensure x_adv requires grad and model is in eval mode.")
@@ -89,10 +81,6 @@ def pgd_attack_lstm(surrogate_model, x_batch, y_batch, epsilon_pct, num_iter):
             x_adv = torch.max(torch.min(x_adv, max_vals), min_vals)
 
         x_adv.requires_grad_()
-    
-    # for i in range(1, len(grad_signs)):
-    #     diff = (grad_signs[i] != grad_signs[i-1]).sum().item()
-    #     print(f"Step {i}: {diff} sign changes")
 
     return x_adv.detach()
     
@@ -151,11 +139,11 @@ def save_confMatrix(matrix, plot_location, epsilon):
 
 device = set_device()
 
+model_type = 'defended'
+window_size = 'haar'
+
 #PGD parameters
 num_iter = 25
-
-model_type = 'undefended'
-window_size = 'haar'
 
 if model_type == 'undefended':
     lstm_model_path = f'/home/anne/scripts/pgd/surrogate_models/{model_type}/results_lstm/lstm.pth' 
@@ -169,15 +157,16 @@ else:
     results_location= f'/home/anne/scripts/pgd/adv_sample_gen/{model_type}_{window_size}/results_lstm/'
 
 # --------------------------------------------
-batch_size = 256
-input_dim = 1  #Number of input features
-hidden_dim = 64   #Number of hidden units (ie. 50,100, 128,256, etc) was 50
-lstm_layers = 4   #Number of  LSTM layers was 4
-output_dim = 2   #Number of classes
+batch_size = 64
+input_dim = 1  
+hidden_dim = 64   
+lstm_layers = 2  
+output_dim = 2   
 num_epochs =  1000
-learning_rate = 0.01 
-dropout_prob = 0.01
+learning_rate = 0.00189 
+dropout_prob = 0.152
 # --------------------------------------------
+
 
 lstm_model = LSTMClassifier(input_dim, 
                         hidden_dim,
@@ -208,12 +197,12 @@ test_set = CustomDataset(X_test, y_test)
 test_loader = DataLoader(test_set, batch_size=batch_size, shuffle=False)
 
 # Get og predictions
-predictions = []
-with torch.no_grad():
-    for x, _ in test_loader:
-        out = lstm_model(x.to(device))
-        y_hat = torch.argmax(out, dim=1)
-        predictions += y_hat.tolist()
+# predictions = []
+# with torch.no_grad():
+#     for x, _ in test_loader:
+#         out = lstm_model(x.to(device))
+#         y_hat = torch.argmax(out, dim=1)
+#         predictions += y_hat.tolist()
 
 correct_to_misclass = []
 misclass_to_correct = []
@@ -222,56 +211,67 @@ adv_accuracies = []
 
 epsilons = [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
 
-# epsilons = [0.0, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.1] # for testing
-
-# Generate adversarial samples
+# Generate adversarial samples# Generate adversarial samples
 for i, epsilon in enumerate(epsilons):
 
     print('\n-----------------------------------------------------------------------\n')
     print(f'Epsilon Percentage: {epsilon}')
     adversarial_samples = []
 
-    if i != 0:
+    if epsilon == 0.0:
+        adversarial_samples = X_test.clone()
+        
+        predictions = []
+        with torch.no_grad():
+            for x, _ in test_loader:
+                out = lstm_model(x.to(device))
+                y_hat = torch.argmax(out, dim=1)
+                predictions += y_hat.tolist()
+        
+        adv_predictions = predictions
+
+        torch.save(adversarial_samples, results_location + f'adv_samples{i}_lstm.pt')
+
+    else:
         y_test = torch.from_numpy(y_test)
+        adversarial_samples = []
 
-    for x_batch, y_batch in test_loader:
-        x_batch, y_batch = x_batch.to(device), y_batch.to(device)
+        for x_batch, y_batch in test_loader:
+            x_batch, y_batch = x_batch.to(device), y_batch.to(device)
 
-        x_adv = pgd_attack_lstm(
-            surrogate_model=lstm_model,
-            x_batch = x_batch,
-            y_batch = y_batch,
-            epsilon_pct = epsilon,
-            num_iter = num_iter
-            )
+            x_adv = pgd_attack_lstm(
+                surrogate_model=lstm_model,
+                x_batch = x_batch,
+                y_batch = y_batch,
+                epsilon_pct = epsilon,
+                num_iter = num_iter
+                )
 
-        adversarial_samples.append(x_adv.cpu())
+            adversarial_samples.append(x_adv.cpu())
 
-    # Save adversarial samples for evaluation on LSTM-FCN
-    adversarial_samples = torch.cat(adversarial_samples, dim=0)
-    torch.save(adversarial_samples, results_location + f'adv_samples{i}_lstm.pt')
+        # Save adversarial samples for evaluation on LSTM-FCN
+        adversarial_samples = torch.cat(adversarial_samples, dim=0)
+        torch.save(adversarial_samples, results_location + f'adv_samples{i}_lstm.pt')
 
-    print(f"Saved adversarial samples for epsilon = {epsilon}.")
+        print(f"Saved adversarial samples for epsilon = {epsilon}.")
 
-    """
-    Running model on adversarial samples
-    """
+        """
+        Running model on adversarial samples
+        """
 
-    adv_set = CustomDataset(adversarial_samples, y_test)
-    adv_loader = DataLoader(adv_set, batch_size=batch_size, shuffle=False)
+        adv_set = CustomDataset(adversarial_samples, y_test)
+        adv_loader = DataLoader(adv_set, batch_size=batch_size, shuffle=False)
 
-    adv_predictions = []
-    with torch.no_grad():
-        for x_adv, _ in adv_loader:
-            # batch = batch.permute(0, 2, 1)
-            out = lstm_model(x_adv.to(device))
-            y_hat = torch.argmax(out, dim=1)
-            adv_predictions += y_hat.tolist()
+        adv_predictions = []
+        with torch.no_grad():
+            for x_adv, _ in adv_loader:
+                # batch = batch.permute(0, 2, 1)
+                out = lstm_model(x_adv.to(device))
+                y_hat = torch.argmax(out, dim=1)
+                adv_predictions += y_hat.tolist()
     
-    # print("Classes in y_test:", np.unique(y_test))
-    # print("Classes in adv_predictions:", np.unique(adv_predictions))
 
-    # Save LSTM predictions on adversarial samples
+    # Save lstm predictions on adversarial samples
     adv_predictions_tensor = torch.tensor(adv_predictions, dtype=torch.int64) 
     adv_predictions_tensor = adv_predictions_tensor.view(-1, 1)
     torch.save(adv_predictions_tensor, results_location + f'adv_predictions{i}_lstm.pt')
@@ -291,7 +291,7 @@ for i, epsilon in enumerate(epsilons):
     conf_matrix = confusion_matrix(y_test, adv_predictions)
     print("Confusion Matrix:")
     print(conf_matrix)
-    save_confMatrix(conf_matrix, results_location  + f'PGD_LSTM_confMatrix{i}.png', epsilon) #saves confusion matrix
+    save_confMatrix(conf_matrix, results_location  + f'PGD_lstm_confMatrix{i}.png', epsilon) #saves confusion matrix
 
     # Get a classification report
     class_report = classification_report(y_test, adv_predictions)
@@ -313,8 +313,8 @@ for i, epsilon in enumerate(epsilons):
     adv_correct = np.array((y_test == adv_predictions)).astype(int)
     adv_misclass_cnt = np.array((y_test != adv_predictions)).sum()
 
-    count_correct_to_misclass = 0 # Correctly classified by LSTM but misclassified after PGD
-    count_misclass_to_correct = 0 # Misclassified by LSTM but correctly classified after PGD
+    count_correct_to_misclass = 0 # Correctly classified by lstm but misclassified after PGD
+    count_misclass_to_correct = 0 # Misclassified by lstm but correctly classified after PGD
     count_same = 0 # No change in classification
 
     # Lists of indices
@@ -324,11 +324,11 @@ for i, epsilon in enumerate(epsilons):
 
     for j in range(len(y_test)):
         if og_correct[j] == 1 and adv_correct[j] == 0:
-            # Sample {i} was correctly classified by the LSTM model but was misclassified after the PGD attack
+            # Sample {i} was correctly classified by the lstm model but was misclassified after the PGD attack
             count_correct_to_misclass += 1
             idx_correct_to_misclass.append
         elif og_correct[j] == 0 and adv_correct[j] == 1:
-            # Sample {i} was misclassified by the LSTM model but was correctly classified after the PGD attack
+            # Sample {i} was misclassified by the lstm model but was correctly classified after the PGD attack
             count_misclass_to_correct += 1
             idx_misclass_to_correct.append(j)
         else:
@@ -355,14 +355,12 @@ for i, epsilon in enumerate(epsilons):
     torch.save(idx_misclass_to_correct, results_location + f'idx_misclass_to_correct{i}.pt')
     torch.save(idx_same, results_location + f'idx_same{i}.pt')
 
-
-
 # print('Right to wrong: ', [round(i/total_samples,2) for i in correct_to_misclass])
 # print('Wrong to right: ', [round(i/total_samples,2) for i in misclass_to_correct])
 # print('Same: ', [round(i/total_samples,2) for i in same])
 
 print(f"\nTotal samples: {total_samples}")
-print('Epsilon Percentages: ', epsilons)
+print('Epsilons: ', epsilons)
 print('Adversarial Accuracies: ', adv_accuracies)
 print('Right to wrong: ', correct_to_misclass)
 print('Wrong to right: ', misclass_to_correct)

@@ -28,24 +28,36 @@ def plot_data(epsilons, plot_data, plot_labels, save_file, surrogate):
     return
 
 
-epsilons = [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
+epsilons = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
 
-surrogate = 'FCN'
-plot_type = 'wrongToRight'  # 'wrongToRight' or 'rightToWrong'
+surrogate = 'LSTM'
+plot_type = 'rightToWrong'  # 'wrongToRight' or 'rightToWrong'
 
 if surrogate == 'FCN':
-    undefended_rtw = [0, 1204, 1758, 1898, 2060, 2180, 2310, 2400, 2466, 2510, 2544]  #right to wrong
-    undefended_wtr = [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0] # wrong to right
-    defended_30_rtw = [0, 1045, 1765, 2027, 2142, 2203, 2240, 2282, 2319, 2350, 2363]
-    defended_30_wtr = [0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2]
-    defended_60_rtw = [0, 688, 1499, 1972, 2177, 2254, 2305, 2329, 2355, 2372, 2386]
-    defended_60_wtr = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    defended_db2_rtw = [0, 940, 1538, 1759, 1897, 2001, 2072, 2123, 2160, 2201, 2225]
-    defended_db2_wtr = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    defended_haar_rtw = [0, 1028, 1727, 1935, 2055, 2157, 2211, 2262, 2286, 2310, 2326]
-    defended_haar_wtr = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    undefended_rtw = [1204, 1758, 1898, 2060, 2180, 2310, 2400, 2466, 2510, 2544]  #right to wrong
+    undefended_wtr = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0] # wrong to right
+    defended_30_rtw = [1045, 1765, 2027, 2142, 2203, 2240, 2282, 2319, 2350, 2363]
+    defended_30_wtr = [0, 0, 2, 2, 2, 2, 2, 2, 2, 2]
+    defended_60_rtw = [688, 1499, 1972, 2177, 2254, 2305, 2329, 2355, 2372, 2386]
+    defended_60_wtr = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    defended_db2_rtw = [940, 1538, 1759, 1897, 2001, 2072, 2123, 2160, 2201, 2225]
+    defended_db2_wtr = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    defended_haar_rtw = [1028, 1727, 1935, 2055, 2157, 2211, 2262, 2286, 2310, 2326]
+    defended_haar_wtr = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 else:
-    pass
+    undefended_rtw = [697, 1048, 1338, 1514, 1628, 1711, 1788, 1825, 1856, 1929]
+    undefended_wtr = [243, 183, 142, 124, 105, 103, 96, 109, 75, 90]
+    defended_30_rtw = [408, 456, 542, 630, 657, 751, 794, 829, 889, 972]
+    defended_30_wtr = [335, 344, 322, 311, 300, 295, 260, 268, 246, 247]
+    defended_60_rtw = [334, 478, 608, 738, 885, 1037, 1183, 1270, 1406, 1553]
+    defended_60_wtr = [245, 240, 202, 179, 157, 141, 127, 123, 109, 96]
+    defended_db2_rtw = [507, 648, 790, 958, 1085, 1158, 1269, 1301, 1390, 1473]
+    defended_db2_wtr = [329, 295, 270, 266, 252, 226, 180, 207, 186, 173]
+    defended_haar_rtw = [463, 589, 711, 765, 853, 950, 1030, 1107, 1157, 1271]
+    defended_haar_wtr = [348, 332, 315, 314, 261, 264, 230, 251, 222, 226]
+
+
+
 
 if plot_type == 'wrongToRight':
     save_file = f'/home/anne/scripts/pgd/adv_sample_gen/wrongToRight_{surrogate}.png'

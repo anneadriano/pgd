@@ -150,7 +150,7 @@ np.random.seed(42)
 device = set_device()
 
 model_type = 'defended' # undefended, defended
-window_size = 60  # 30, 60, db2, haar
+window_size = 'haar'  # 30, 60, db2, haar
 
 X_path = '/home/anne/scripts/fgsm/data/X_test.pt'
 

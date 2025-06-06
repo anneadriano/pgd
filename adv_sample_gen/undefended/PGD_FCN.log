@@ -3,8 +3,7 @@ Test Data Shape: torch.Size([3381, 1200, 1])
 
 -----------------------------------------------------------------------
 
-Epsilon: 0.0
-Saved adversarial samples for epsilon = 0.0.
+Epsilon Percentage: 0.0
 Test Accuracy: 92.43%
 F1 Score: 0.92
 Confusion Matrix:
@@ -19,7 +18,7 @@ Samples with no change in classification: 3381
 
 -----------------------------------------------------------------------
 
-Epsilon: 0.01
+Epsilon Percentage: 0.01
 Saved adversarial samples for epsilon = 0.01.
 Test Accuracy: 56.85%
 F1 Score: 0.57
@@ -35,7 +34,7 @@ Samples with no change in classification: 2176
 
 -----------------------------------------------------------------------
 
-Epsilon: 0.02
+Epsilon Percentage: 0.02
 Saved adversarial samples for epsilon = 0.02.
 Test Accuracy: 40.43%
 F1 Score: 0.41
@@ -51,7 +50,7 @@ Samples with no change in classification: 1623
 
 -----------------------------------------------------------------------
 
-Epsilon: 0.03
+Epsilon Percentage: 0.03
 Saved adversarial samples for epsilon = 0.03.
 Test Accuracy: 36.29%
 F1 Score: 0.37
@@ -67,7 +66,7 @@ Samples with no change in classification: 1483
 
 -----------------------------------------------------------------------
 
-Epsilon: 0.04
+Epsilon Percentage: 0.04
 Saved adversarial samples for epsilon = 0.04.
 Test Accuracy: 31.50%
 F1 Score: 0.32
@@ -83,7 +82,7 @@ Samples with no change in classification: 1321
 
 -----------------------------------------------------------------------
 
-Epsilon: 0.05
+Epsilon Percentage: 0.05
 Saved adversarial samples for epsilon = 0.05.
 Test Accuracy: 27.95%
 F1 Score: 0.29
@@ -99,7 +98,7 @@ Samples with no change in classification: 1201
 
 -----------------------------------------------------------------------
 
-Epsilon: 0.06
+Epsilon Percentage: 0.06
 Saved adversarial samples for epsilon = 0.06.
 Test Accuracy: 24.11%
 F1 Score: 0.25
@@ -115,7 +114,7 @@ Samples with no change in classification: 1071
 
 -----------------------------------------------------------------------
 
-Epsilon: 0.07
+Epsilon Percentage: 0.07
 Saved adversarial samples for epsilon = 0.07.
 Test Accuracy: 21.44%
 F1 Score: 0.22
@@ -131,7 +130,7 @@ Samples with no change in classification: 981
 
 -----------------------------------------------------------------------
 
-Epsilon: 0.08
+Epsilon Percentage: 0.08
 Saved adversarial samples for epsilon = 0.08.
 Test Accuracy: 19.49%
 F1 Score: 0.20
@@ -147,7 +146,7 @@ Samples with no change in classification: 915
 
 -----------------------------------------------------------------------
 
-Epsilon: 0.09
+Epsilon Percentage: 0.09
 Saved adversarial samples for epsilon = 0.09.
 Test Accuracy: 18.19%
 F1 Score: 0.19
@@ -163,7 +162,7 @@ Samples with no change in classification: 871
 
 -----------------------------------------------------------------------
 
-Epsilon: 0.1
+Epsilon Percentage: 0.1
 Saved adversarial samples for epsilon = 0.1.
 Test Accuracy: 17.18%
 F1 Score: 0.18
@@ -178,7 +177,7 @@ Samples with no change in classification: 837
 
 
 Total samples: 3381
-Epsilons:  [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
+Epsilon Percentages:  [0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
 Adversarial Accuracies:  [0.92, 0.57, 0.4, 0.36, 0.31, 0.28, 0.24, 0.21, 0.19, 0.18, 0.17]
 Right to wrong:  [0, 1204, 1758, 1898, 2060, 2180, 2310, 2400, 2466, 2510, 2544]
 Wrong to right:  [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
