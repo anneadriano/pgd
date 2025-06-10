@@ -229,3 +229,4 @@ weighted avg       0.28      0.38      0.30      3381
 LSTM-FCN defended accuracy: 75.84%
 Best epsilon range percentage: 0.1 with defended LSTM-FCN accuracy: 38.18%
 Accuracies for all epsilons: [51.35, 50.46, 48.57, 46.94, 45.7, 44.19, 43.03, 41.56, 40.43, 39.43, 38.18]
+Accuracies for all epsilons: [75.84, 50.46, 48.57, 46.94, 45.7, 44.19, 43.03, 41.56, 40.43, 39.43, 38.18]

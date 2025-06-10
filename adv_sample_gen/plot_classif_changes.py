@@ -10,13 +10,20 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-def plot_data(epsilons, plot_data, plot_labels, save_file, surrogate):
+def plot_data(epsilons, plot_data, plot_type, save_file, surrogate):
     plt.figure(figsize=(8, 5))
     
+    plot_labels = ['Undefended', 'MAF (win=30)', 'MAF (win=60)', 'WF (db2)', 'WF (haar)']
+
+    if plot_type == 'classificationDifference':
+        plt.title(f"PGD Prediction Changes Based on {surrogate} Gradients: Net Attack Effectiveness (rtw - wtr)")
+
+    else: 
+        plt.title(f"PGD Prediction Changes Based on {surrogate} Gradients: " + ("Right to Wrong" if "rightToWrong" in save_file else "Wrong to Right"))
+
     for data, label in zip(plot_data, plot_labels):
         plt.plot(epsilons, data, marker='o', label=label)
 
-    plt.title(f"PGD Prediction Changes Based on {surrogate} Gradients: " + ("Right to Wrong" if "rightToWrong" in save_file else "Wrong to Right"))
     plt.xlabel("Epsilon Percentage")
     plt.ylabel("Number of Samples")
     plt.legend()
@@ -30,8 +37,8 @@ def plot_data(epsilons, plot_data, plot_labels, save_file, surrogate):
 
 epsilons = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
 
-surrogate = 'LSTM'
-plot_type = 'rightToWrong'  # 'wrongToRight' or 'rightToWrong'
+surrogate = 'FCN'
+plot_type = 'classificationDifference'  # 'wrongToRight' or 'rightToWrong' or 'classificationDifference'
 
 if surrogate == 'FCN':
     undefended_rtw = [1204, 1758, 1898, 2060, 2180, 2310, 2400, 2466, 2510, 2544]  #right to wrong
@@ -60,14 +67,25 @@ else:
 
 
 if plot_type == 'wrongToRight':
-    save_file = f'/home/anne/scripts/pgd/adv_sample_gen/wrongToRight_{surrogate}.png'
-    data = [undefended_wtr, defended_30_wtr, defended_60_wtr, defended_db2_wtr, defended_haar_wtr]
-    plot_labels = ['Undefended', 'MAF (win=30)', 'MAF (win=60)', 'WF (db2)', 'WF (haar)']
-else:
-    save_file = f'/home/anne/scripts/pgd/adv_sample_gen/rightToWrong_{surrogate}.png'
-    data = [undefended_rtw, defended_30_rtw, defended_60_rtw, defended_db2_rtw, defended_haar_rtw]
+    save_file = f'/home/anne/scripts/pgd/figures/misclass_plots_surr/wrongToRight_{surrogate}.png'
     plot_labels = ['Undefended', 'MAF (win=30)', 'MAF (win=60)', 'WF (db2)', 'WF (haar)']
 
-plot_data(epsilons, data, plot_labels, save_file, surrogate)
+elif plot_type == 'rightToWrong':
+    save_file = f'/home/anne/scripts/pgd/figures/misclass_plots_surr/rightToWrong_{surrogate}.png'
+   
+else:
+    save_file = f'/home/anne/scripts/pgdfigures/misclass_plots_surr/classifDiff_{surrogate}.png'
+
+    for i in range(len(undefended_rtw)):
+        undefended_diff = np.array(undefended_rtw) - np.array(undefended_wtr)
+        defended_30_diff = np.array(defended_30_rtw) - np.array(defended_30_wtr)
+        defended_60_diff = np.array(defended_60_rtw) - np.array(defended_60_wtr)
+        defended_db2_diff = np.array(defended_db2_rtw) - np.array(defended_db2_wtr)
+        defended_haar_diff = np.array(defended_haar_rtw) - np.array(defended_haar_wtr)
+
+
+    data = [undefended_diff, defended_30_diff, defended_60_diff, defended_db2_diff, defended_haar_diff]
+
+plot_data(epsilons, data, plot_type, save_file, surrogate)
 
 
