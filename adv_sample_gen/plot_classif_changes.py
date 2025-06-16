@@ -13,24 +13,57 @@ import seaborn as sns
 def plot_data(epsilons, plot_data, plot_type, save_file, surrogate):
     plt.figure(figsize=(8, 5))
     
-    plot_labels = ['Undefended', 'MAF (win=30)', 'MAF (win=60)', 'WF (db2)', 'WF (haar)']
+    plot_labels = ['Undefended', 'MAF_30', 'MAF_60', 'WF_db2', 'WF_haar']
 
     if plot_type == 'classificationDifference':
-        plt.title(f"PGD Prediction Changes Based on {surrogate} Gradients: Net Attack Effectiveness (rtw - wtr)")
+        plt.title(f"PGD Net Attack Effectiveness (Instances): {surrogate} Surrogate")
+        if surrogate.upper() == 'LSTM':
+            colors = {
+                'Undefended': '#ff7f0e',     # orange
+                'MAF_30': '#d62728',         # red
+                'MAF_60': '#b2182b',         # darker red
+                'WF_db2': '#fdbf11',         # mustard yellow
+                'WF_haar': '#e6ac00'         # darker mustard
+            }
+        elif surrogate.upper() == 'FCN':
+            colors = {
+                'Undefended': '#1f77b4',     # blue
+                'MAF_30': '#2ca02c',         # green
+                'MAF_60': '#006400',         # dark green
+                'WF_db2': '#9467bd',         # purple
+                'WF_haar': '#6a3d9a'         # dark purple
+            }
+        else:
+            # fallback to gray if unknown surrogate
+            colors = {label: '#7f7f7f' for label in plot_labels}
+
+        for data, label in zip(plot_data, plot_labels):
+            plt.plot(epsilons, data, marker='o', label=label, color=colors[label])
+
+        plt.title(f"PGD Net Attack Effectiveness (Instances): {surrogate} Surrogate")
+        plt.xlabel("Perturbation Strength")
+        plt.ylabel("Number of Samples")
+        plt.yticks(np.arange(0, 2600, 250))
+        plt.xticks(epsilons, [f"{eps:.2f}" for eps in epsilons])
+        plt.legend()
+        plt.grid(True)
+        plt.tight_layout()
+        plt.savefig(save_file, dpi=400)
+        plt.close()
 
     else: 
         plt.title(f"PGD Prediction Changes Based on {surrogate} Gradients: " + ("Right to Wrong" if "rightToWrong" in save_file else "Wrong to Right"))
 
-    for data, label in zip(plot_data, plot_labels):
-        plt.plot(epsilons, data, marker='o', label=label)
+        for data, label in zip(plot_data, plot_labels):
+            plt.plot(epsilons, data, marker='o', label=label)
 
-    plt.xlabel("Epsilon Percentage")
-    plt.ylabel("Number of Samples")
-    plt.legend()
-    plt.grid(True)
-    plt.tight_layout()
-    plt.savefig(save_file, dpi=400)
-    plt.close()
+        plt.xlabel("Perturbation Strength")
+        plt.ylabel("Number of Samples")
+        plt.legend()
+        plt.grid(True)
+        plt.tight_layout()
+        plt.savefig(save_file, dpi=400)
+        plt.close()
 
     return
 
@@ -74,7 +107,7 @@ elif plot_type == 'rightToWrong':
     save_file = f'/home/anne/scripts/pgd/figures/misclass_plots_surr/rightToWrong_{surrogate}.png'
    
 else:
-    save_file = f'/home/anne/scripts/pgdfigures/misclass_plots_surr/classifDiff_{surrogate}.png'
+    save_file = f'/home/anne/scripts/pgd/figures/misclass_plots_surr/classifDiff_{surrogate}.png'
 
     for i in range(len(undefended_rtw)):
         undefended_diff = np.array(undefended_rtw) - np.array(undefended_wtr)
