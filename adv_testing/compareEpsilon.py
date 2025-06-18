@@ -6,7 +6,7 @@ import numpy as np
 import ast
 
 
-defense = 'defended_60'  # Change this to the desired defense type
+defense = 'defended_haar'  # Change this to the desired defense type
 
 save_path = f'/home/anne/scripts/pgd/adv_testing/compare_{defense}.png'
 filepath_FCN = f'/home/anne/scripts/pgd/adv_testing/FCN/{defense}/calc_best_eps.log'
@@ -31,24 +31,24 @@ eps_lstm = last_line_LSTM.split(':', 1)[1].strip()
 eps_lstm = ast.literal_eval(eps_lstm)
 
 if defense == 'defended_30':
-    defense_name = 'MAF-30'
+    defense_name = 'MAF-30 Defense'
 elif defense == 'defended_60':
-    defense_name = 'MAF-60'
+    defense_name = 'MAF-60 Defense'
 elif defense == 'defended_db2':
-    defense_name = 'WF-DB2'
+    defense_name = 'WF-DB2 Defense'
 elif defense == 'defended_haar':
-    defense_name = 'WF-Haar'
+    defense_name = 'WF-Haar Defense'
 else:
-    defense_name = 'NO DEFENSE'
+    defense_name = 'No Defense'
 
 print(type(eps_fcn))
 print(type(eps_lstm))
 # Plotting the results
 plt.figure(figsize=(7, 5))
-plt.plot(epsilons, eps_fcn, label='FCN', marker='o')
-plt.plot(epsilons, eps_lstm, label='LSTM', marker='x')
-plt.title(f'Target Model Performance vs. Perturbation Strength ({defense_name})')
-plt.xlabel('Perturbation magnitude (fraction of LC range)')
+plt.plot(epsilons, eps_fcn, label='FCN Surrogate', marker='o', color='#4A90E2')
+plt.plot(epsilons, eps_lstm, label='LSTM Surrogate', marker='o', color='#F5A623')
+plt.title(f'Target Model Performance Against PGD Attack \nvs. Perturbation Strength ({defense_name})')
+plt.xlabel('Perturbation Strength')
 plt.ylabel('Target Model Accuracy (%)')
 plt.xticks(np.arange(0.0, 0.1, 0.01))
 plt.yticks(np.arange(0, 101, 10))

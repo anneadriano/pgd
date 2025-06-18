@@ -21,8 +21,8 @@ def plot_data(epsilons, plot_data, plot_type, save_file):
         plot_labels = ['FCN - WF-db2', 'FCN - WF-haar', 'LSTM - WF-db2', 'LSTM - WF-haar']
 
     # Assign colors
-    fcn_colors = ['#4A90E2', '#B3D7FF']      # two shades of blue
-    lstm_colors = ['#F5A623', '#FAD7A0']     # two shades of orange
+    fcn_colors = ['#4A90E2', "#065892"]      # two shades of blue
+    lstm_colors = ['#F5A623', "#C47A02"]     # two shades of orange
 
     # Combine color list according to the FCN/LSTM order in labels
     colors = []
@@ -54,7 +54,7 @@ def plot_data(epsilons, plot_data, plot_type, save_file):
 
 epsilons = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
 
-model_def = 'WF' # 'Undef.', 'MAF', 'WF'
+model_def = 'MAF' # 'Undef.', 'MAF', 'WF'
 save_file = f'/home/anne/scripts/pgd/figures/misclass_plots_surr/surrComparison_{model_def}.png'
 
 if model_def == 'Undef':
