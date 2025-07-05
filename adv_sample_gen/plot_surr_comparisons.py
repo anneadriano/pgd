@@ -15,31 +15,33 @@ def plot_data(epsilons, plot_data, plot_type, save_file):
     if plot_type == 'Undef':
         plot_labels = ['FCN Surrogate', 'LSTM Surrogate']
         plot_type = 'Undefended'
+        plot_dict = {
+            'FCN Surrogate': {'data': plot_data[0], 'color': '#4A90E2'},
+            'LSTM Surrogate': {'data': plot_data[1], 'color': '#F5A623'}
+        }
     elif plot_type == 'MAF':
         plot_labels = ['FCN - MAF_30', 'FCN - MAF_60', 'LSTM - MAF_30', 'LSTM - MAF_60']
+        plot_dict = {
+            'FCN - MAF_30': {'data': plot_data[0], 'color': '#4A90E2'},
+            'FCN - MAF_60': {'data': plot_data[1], 'color': '#065892'},
+            'LSTM - MAF_30': {'data': plot_data[2], 'color': '#F5A623'},
+            'LSTM - MAF_60': {'data': plot_data[3], 'color': '#C47A02'},
+        }
     else:
         plot_labels = ['FCN - WF-db2', 'FCN - WF-haar', 'LSTM - WF-db2', 'LSTM - WF-haar']
-
-    # Assign colors
-    fcn_colors = ['#4A90E2', "#065892"]      # two shades of blue
-    lstm_colors = ['#F5A623', "#C47A02"]     # two shades of orange
-
-    # Combine color list according to the FCN/LSTM order in labels
-    colors = []
-    fcn_count, lstm_count = 0, 0
-    for label in plot_labels:
-        if 'FCN' in label:
-            colors.append(fcn_colors[fcn_count % len(fcn_colors)])
-            fcn_count += 1
-        else:
-            colors.append(lstm_colors[lstm_count % len(lstm_colors)])
-            lstm_count += 1
+        plot_dict = {
+            'FCN - WF-db2': {'data': plot_data[0], 'color': '#4A90E2'},
+            'FCN - WF-haar': {'data': plot_data[1], 'color': '#065892'},
+            'LSTM - WF-db2': {'data': plot_data[2], 'color': '#F5A623'},
+            'LSTM - WF-haar': {'data': plot_data[3], 'color': '#C47A02'},
+        }
 
     # Plotting
-    plt.title(f'PGD Net Attack Effectiveness: {plot_type} Surrogate Models')
-    for data, label, color in zip(plot_data, plot_labels, colors):
-        plt.plot(epsilons, data, marker='o', label=label, color=color)
+    for label in plot_labels:
+        entry = plot_dict[label]
+        plt.plot(epsilons, entry['data'], marker='o', label=label, color=entry['color'])
 
+    plt.title(f'PGD Net Attack Effectiveness: {plot_type} Surrogate Models')
     plt.xlabel("Perturbation Strength")
     plt.ylabel("% Net Effectiveness")
     plt.yticks(np.arange(0, 101, 10))
@@ -54,7 +56,7 @@ def plot_data(epsilons, plot_data, plot_type, save_file):
 
 epsilons = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1]
 
-model_def = 'MAF' # 'Undef.', 'MAF', 'WF'
+model_def = 'WF' # 'Undef.', 'MAF', 'WF'
 save_file = f'/home/anne/scripts/pgd/figures/misclass_plots_surr/surrComparison_{model_def}.png'
 
 if model_def == 'Undef':
